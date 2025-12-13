@@ -21,21 +21,23 @@ I am Chen Zuo (左 晨), currently a doctoral course student in the [Optical Wir
 I completed my undergraduate studies at [Suzhou University of Technology](https://www.szut.edu.cn/)(previously Changshu Institute of Technology) in 2021, and received my B.Eng. degree in Optoelectronic Information Science and Technology. 
 I then started the Integrated Doctor Course at Electronic and Electrical Department in Institute of Science Tokyo, receied Master degress in 2023.
 Since 2022 I have also been a research assistant at FIRST, Institute of Innovative Research (IIR) in Science Tokyo, where I together with lab members researching prototype IoT-enabled OWPT system and the closed-loop control&tracking towards OWPT power receiving target.
-
+From 2025 November, I am a visiting researcher at [University of Glasgow](https://www.gla.ac.uk/), UK, in the group of Semiconductor Photonic Materials and Devices, supervised by [Prof. Stephen Sweeney](https://www.gla.ac.uk/schools/engineering/staff/stephensweeney/).
 Our research for OWPT is mainly construction of close-range indoor and long-range outdoor OWPT, and also system integration. It contains various fields such as VCSEL beam-shaping, automatic laser-emission regulation, uniting optical design, semiconductor physics, and computer-vision-driven control.
 Take a glance at the [OWPT technology here!](https://youtu.be/pdI2E4NjI8s?si=lOi6FKB9_znatIfj)
 
 **Research Interest** Currently, I am focusing on Camera based safety system for OWPT, a method will lead to new standard for Laser Safety, *Automatic Emission Control(AEC)*.
 This includes [Beam Tracking](http://dx.doi.org/10.1109/ACCESS.2025.3542769), [Shaping](https://doi.org/10.3390/en18092310), Beam Control, Object Recognition and more. More specific topics:
 
-- Performance and evaluation of OWPT system in mid to long distance OWPT.
-- Laser power converter performance assessment and optics design for various applications.
+- Architecture and evaluation of OWPT system in mid to long distance OWPT.
+- Laser power converter performance assessment and optics design for OWPT applications.
 - OWPT safety related: using sensors or cameras to fulfill AEC for safety of laser devices.
+- Semiconductor Laser device fabrication and characterization.
 
 Outside the lab, I enjoy hiking and photography—occasional snapshots and trip logs appear on my blog.
 
 # 🔥 News
 
+- _[2025.11]_: &nbsp; Started the Visiting Researcher in **University of Glasgow**, UK, supervised by Prof. Stephen Sweeney!
 - _[2025.04]_: &nbsp;🎉🎉 Awarded with **Student Paper Award** on The 7th Optical Wireless and Fiber Power Transmission Conference!
 
 # 📸 Photograph Blog
@@ -67,6 +69,9 @@ Outside the lab, I enjoy hiking and photography—occasional snapshots and trip 
 
 ## Conferences
 
+- Vision-Kinematic Fusion Approach for Real-Time Safety of Steerable Beams in Optical Wireless Power Transmission  
+  Chen Zuo, Tomoyuki Miyamoto  
+  *MOC2025*
 - [Advanced OWPT Safety System: Improved Metrics and Optimization for Multiple Intrusion Objects](https://pub.confit.atlas.jp/ja/event/opic2025/presentation/OWPT2-02)  
   Chen Zuo, Tomoyuki Miyamoto  
   *OWPT2025*
@@ -86,9 +91,7 @@ Outside the lab, I enjoy hiking and photography—occasional snapshots and trip 
 - _2023_ [Student Paper Award — OWPT 2023](https://www.first.iir.titech.ac.jp/detail_1455/)
 - _2023_ [Outstanding Master Student Award — Institute of Science Tokyo 2023](https://educ.titech.ac.jp/ee/eng/news/2024_04/065884.html)
 - _2021_ Excellent Undergraduate Thesis — Suzhou University of Technology 2021
-- University Scholarship (Second) — 2021
-- University Scholarship (Second) — 2020
-- University Scholarship (First) — 2019
+- University Scholarship (Second) — 2018
 - Excellent AIESEC Global Volunteer — 2018
 
 # 📖 Educations
