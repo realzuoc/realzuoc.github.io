@@ -10,7 +10,7 @@ font: "Rosario"
 # Hiking into mysterious Kamokochi 上高地
 
 Late winter is the quietest time in **Kamikōchi 上高地**: no tour buses, just the crunch of snow under micro-spikes and the faint crack of river ice shifting upstream. Our plan was a gentle out-and-back from the seasonal closure gate to Kappa-bashi and on toward Myōjin-ike.
-![setup diagram]({{ '/assets/img/trips/kamikochi-winter/1.jpg' | relative_url }}){: .post-img }
+![setup diagram]({{ '/assets/img/trips/kamikochi-winter/1.JPG' | relative_url }}){: .post-img }
 
 ---
 

@@ -2,6 +2,6 @@
 layout: blog # ← 关键！向上继承 blog.html（而 blog.html 又继承 default）
 author_profile: true
 ---
-<article class="post" style="{% if page.font %}--post-font: '{{ page.font }}';{% endif %}">
+<article class="post"{% if page.font %} style="--post-font: '{{ page.font }}';"{% endif %}>
   {{ content }}
 </article>
