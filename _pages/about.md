@@ -101,7 +101,7 @@ Outside the lab, I enjoy hiking and photography—occasional snapshots and trip 
 
 # 📖 Educations
 
-- **Nov 2025 – Apr 2026** | Postgraduate Researcher, University of Glasgow | _Semiconductor Photonic Materials and Devices Group; semiconductor lasers and photovoltaic cells for OWPT_ |
+- **Nov 2025 – Apr 2026** | PGR, University of Glasgow | _Semiconductor Photonic Materials and Devices Group; semiconductor lasers and photovoltaic cells for OWPT_ |
 - **Oct 2023 – Present** | Ph.D.(Eng.), Institute of Science Tokyo | _Advanced OWPT Safety System toward Error-Free Safety_ |
 - **Nov 2021 – Jul 2023** | M.Eng., Institute of Science Tokyo | _Fundamental Investigation of Camera-Based Safety System of OWPT_ |
 - **Sep 2017 – Jun 2021** | B.Eng., Suzhou University of Technology | _Mode Characteristics Analysis of the Ridged Waveguide_ |<!-- :contentReference[oaicite:6]{index=6}:contentReference[oaicite:7]{index=7} -->
