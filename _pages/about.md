@@ -21,7 +21,7 @@ I am Chen Zuo (左 晨), currently a doctoral course student in the [Optical Wir
 I completed my undergraduate studies at [Suzhou University of Technology](https://www.szut.edu.cn/)(previously Changshu Institute of Technology) in 2021, and received my B.Eng. degree in Optoelectronic Information Science and Technology. 
 I then started the Integrated Doctor Course at Electronic and Electrical Department in Institute of Science Tokyo, receied Master degress in 2023.
 Since 2022 I have also been a research assistant at FIRST, Institute of Innovative Research (IIR) in Science Tokyo, where I together with lab members researching prototype IoT-enabled OWPT system and the closed-loop control&tracking towards OWPT power receiving target.
-From 2025 November, I am a visiting researcher at [University of Glasgow](https://www.gla.ac.uk/), UK, in the group of Semiconductor Photonic Materials and Devices, supervised by [Prof. Stephen Sweeney](https://www.gla.ac.uk/schools/engineering/staff/stephensweeney/).
+From Nov 2025 to Apr 2026, I am a postgraduate researcher at [University of Glasgow](https://www.gla.ac.uk/), UK, in the Semiconductor Photonic Materials and Devices Group, supervised by [Prof. Stephen Sweeney](https://www.gla.ac.uk/schools/engineering/staff/stephensweeney/).
 Our research for OWPT is mainly construction of close-range indoor and long-range outdoor OWPT, and also system integration. It contains various fields such as VCSEL beam-shaping, automatic laser-emission regulation, uniting optical design, semiconductor physics, and computer-vision-driven control.
 Take a glance at the [OWPT technology here!](https://youtu.be/pdI2E4NjI8s?si=lOi6FKB9_znatIfj)
 
@@ -37,6 +37,8 @@ Outside the lab, I enjoy hiking and photography—occasional snapshots and trip 
 
 # 🔥 News
 
+- _[2026]_: &nbsp; Accepted to **OWPT2026**: work on OWPT safety research for edge deployment.
+- _[2026]_: &nbsp; Accepted to **OWPT2026**: joint research with **University of Glasgow** and **FBH Germany** on space OWPT using a 970 nm laser and InGaAs PV.
 - _[2025.11]_: &nbsp; Started the Visiting Researcher in **University of Glasgow**, UK, supervised by Prof. Stephen Sweeney!
 - _[2025.04]_: &nbsp;🎉🎉 Awarded with **Student Paper Award** on The 7th Optical Wireless and Fiber Power Transmission Conference!
 
@@ -63,6 +65,9 @@ Outside the lab, I enjoy hiking and photography—occasional snapshots and trip 
 
 ## Journal Papers
 
+- [Low Latency and Multi-Target Camera-Based Safety System for Optical Wireless Power Transmission](https://www.mdpi.com/2304-6732/13/2/156)  
+  Chen Zuo, Tomoyuki Miyamoto  
+  *MDPI Photonics*
 - [Camera-Based Safety System for Optical Wireless Power Transmission Using Dynamic Safety-Distance](https://www.mdpi.com/2304-6732/11/6/500)  
   Chen Zuo, Tomoyuki Miyamoto  
   *MDPI Photonics*
@@ -96,6 +101,7 @@ Outside the lab, I enjoy hiking and photography—occasional snapshots and trip 
 
 # 📖 Educations
 
+- **Nov 2025 – Apr 2026** | Postgraduate Researcher, University of Glasgow | _Semiconductor Photonic Materials and Devices Group; semiconductor lasers and photovoltaic cells for OWPT_ |
 - **Oct 2023 – Present** | Ph.D.(Eng.), Institute of Science Tokyo | _Advanced OWPT Safety System toward Error-Free Safety_ |
 - **Nov 2021 – Jul 2023** | M.Eng., Institute of Science Tokyo | _Fundamental Investigation of Camera-Based Safety System of OWPT_ |
 - **Sep 2017 – Jun 2021** | B.Eng., Suzhou University of Technology | _Mode Characteristics Analysis of the Ridged Waveguide_ |<!-- :contentReference[oaicite:6]{index=6}:contentReference[oaicite:7]{index=7} -->
