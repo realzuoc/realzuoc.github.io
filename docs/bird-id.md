@@ -46,3 +46,13 @@ The companion follows [Record Format import](https://support.ebird.org/en/suppor
 The unpacked extension source is in `docs/ebird-companion/`. Run `python docs/package-companion.py` after changing it and include the resulting ZIP in the commit. The ZIP contains the four extension files only. The browser keeps photo data in memory in the originating tab. The extension stores the two tab IDs, originating document ID, job ID, checklist ID, phase and attempted species names in session storage. Each new import and media group is claimed before delivery, which prioritizes avoiding duplicate submissions over automatic retries.
 
 Build the site and install Python Playwright plus its Chromium browser for the integration check. From the repository root, supply the Bird ID password on standard input to `python docs/test-companion.py PATH_TO_BIRD_JPEG USERNAME`. The test loads the shipped ZIP into a temporary browser profile. It routes eBird requests to local test pages, checks CSV and image bytes, and exercises failure and cancellation paths. It never validates a real eBird account or creates a real checklist.
+
+## eBird names
+
+After sign-in, Bird ID reads the [English eBird taxonomy](https://api.ebird.org/v2/ref/taxonomy/ebird?fmt=json&locale=en&cat=species,hybrid,form,domestic) once per session. This public request contains no photo, location, credentials or search text. If it fails, retry the lookup. The page keeps predictions in memory and blocks both export and transfer until every name is verified.
+
+The Japan model supplies scientific names. The worldwide model has only common names. The lookup accepts punctuation and spelling differences and uses the [2026 eBird update](https://ebird.org/news/2026-ebird-taxonomy-update) for old names and species splits. The codes in `assets/birds/label-changes.js` refer to current eBird records. Review this table when eBird splits or merges more species or the models change. Ambiguous predictions require a choice. Search by common name, scientific name or eBird code. The link under each name opens its eBird entry.
+
+CSV rows use the official English name, with genus and species in separate columns when a binomial is available. Forms and hybrids use the official common name alone. The ZIP and companion receive the same English names. Keep eBird set to its default English names for matching media rows. The extension requires no update for taxonomy changes.
+
+Run `node --test docs/ebird-taxonomy.test.mjs` for offline lookup tests. The browser integration check also reads the live public taxonomy. Only the import, checklist and media pages are simulated.

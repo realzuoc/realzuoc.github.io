@@ -174,3 +174,8 @@
 #birds :is(#connected, #setup) small { display: block; margin-top: 8px; }
 #birds #send-ebird { order: -1; }
 #birds #transfer-status { font-weight: 600; color: var(--ink); }
+#birds #catalog, #birds .taxon { font-size: 14px; color: var(--muted); }
+#birds #catalog { margin-top: 8px; }
+#birds .taxon { display: block; margin-top: 5px; font-style: italic; }
+#birds .taxon a { font-style: normal; }
+#birds input[aria-invalid="true"]:enabled { border-color: #ac5923; }

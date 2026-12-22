@@ -1,3 +1,4 @@
+import { loadTaxonomy } from "./taxonomy.js";
 import { unlock } from "./lock.js?v=2";
 
 const byId = id => document.getElementById(id);
@@ -43,7 +44,7 @@ async function openTool(files) {
     import(scriptURL(files["records.js"])),
   ]);
   byId("tool").innerHTML = files["view.html"];
-  app.default(scriptURL(files["identify.js"]), records);
+  app.default(scriptURL(files["identify.js"]), records, loadTaxonomy);
   startSession();
 }
 
@@ -58,7 +59,7 @@ form.onsubmit = async event => {
   feedback.textContent = "";
   let message = "Couldn’t load Bird ID. Check your connection and retry.";
   try {
-    const response = await fetch(new URL("./tool.bin?v=3", import.meta.url), { credentials: "omit" });
+    const response = await fetch(new URL("./tool.bin?v=4", import.meta.url), { credentials: "omit" });
     if (!response.ok) throw new Error();
     const bytes = new Uint8Array(await response.arrayBuffer());
     message = "Couldn’t sign in. Check your username and password.";
