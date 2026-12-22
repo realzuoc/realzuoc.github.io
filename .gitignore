@@ -1,3 +1,6 @@
 _site/
 push.sh
 .DS_Store
+
+# Owner-only Bird ID inputs stay outside the public site.
+Bird-ID-owner*.txt
