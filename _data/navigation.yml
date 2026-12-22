@@ -31,3 +31,7 @@ main:
 
   - title: "Bird ID"
     url: "/bird-id/"
+
+  - title: "RosySky"
+    url: "https://rosysky.cloud.run"
+    external: true
