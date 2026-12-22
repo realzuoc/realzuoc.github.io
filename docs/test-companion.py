@@ -42,10 +42,11 @@ pages = {
         <a href="/media/manage?subID=S1234">Add Media</a>""",
     "/media/manage": """
         <h1>Manage Media</h1>
-        <div><strong>Common Kingfisher</strong><button>Add media</button><input type=file multiple></div>
+        <div id=kingfisher><strong>Common Kingfisher</strong><button>Add media</button><input type=file multiple></div>
         <div id=mallard><strong>Mallard</strong><button>Add media</button></div>
         <script>
           function received(name, list) {
+            for (let i = 0; i < list.length; i++) document.getElementById(name).append(' ML12345' + i);
             for (const file of list) file.arrayBuffer().then(buffer =>
               window.recordUpload([name, file.type, Array.from(new Uint8Array(buffer))]));
           }
@@ -111,7 +112,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
     target = new_tab.value
     for i in range(30):
         t.wait_for_timeout(500)
-        if "handed" in t.inner_text("#transfer-status"):
+        if "Photos visible" in t.inner_text("#transfer-status"):
             break
     print("Fixture navigation", requests, "Status", t.inner_text("#transfer-status"))
     assert len(imports) == 1 and imports[0][1] == "record"

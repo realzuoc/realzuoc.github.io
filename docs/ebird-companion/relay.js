@@ -47,7 +47,7 @@ async function route(message, sender) {
       await storage.remove("job");
       return;
     }
-    return { ...details, id: job.id, step: job.step, checklist: job.checklist, sent: job.sent };
+    return { ...details, id: job.id, step: job.step, checklist: job.checklist, sent: job.sent, pending: job.pending };
   }
   if (job.id !== message.id) return;
   if (action === "active") return true;
@@ -58,6 +58,12 @@ async function route(message, sender) {
   if (action === "progress") return progress(job, text, false);
   if (action === "file" && job.step === "media") {
     return source(job, { action: "file", index: message.index });
+  }
+  if (action === "mediaResult" && job.step === "media" && job.pending === message.name) {
+    if (message.confirmed) job.sent.push(job.pending);
+    delete job.pending;
+    await storage.set({ job });
+    return true;
   }
   // Claim each irreversible action before touching eBird. Reloading a tab
   // must never submit a second CSV or duplicate a photo after an interruption.
@@ -73,8 +79,8 @@ async function route(message, sender) {
       break;
     case "checklist": job.step = "media"; break;
     case "media":
-      if (job.sent.includes(message.name)) return false;
-      job.sent.push(message.name);
+      if (job.pending || job.sent.includes(message.name)) return false;
+      job.pending = message.name;
       break;
     default: return false;
   }
