@@ -1,4 +1,4 @@
-import { unlock } from "./lock.js";
+import { unlock } from "./lock.js?v=2";
 
 const byId = id => document.getElementById(id);
 const form = byId("login");
@@ -50,7 +50,6 @@ async function openTool(files) {
 form.onsubmit = async event => {
   event.preventDefault();
   if (submit.disabled) return;
-  const file = byId("owner").files[0];
   const username = byId("username").value.trim();
   const password = byId("password").value;
   byId("password").value = "";
@@ -59,12 +58,11 @@ form.onsubmit = async event => {
   feedback.textContent = "";
   let message = "Couldn’t load Bird ID. Check your connection and retry.";
   try {
-    const response = await fetch(new URL("./tool.bin", import.meta.url), { credentials: "omit" });
+    const response = await fetch(new URL("./tool.bin?v=2", import.meta.url), { credentials: "omit" });
     if (!response.ok) throw new Error();
     const bytes = new Uint8Array(await response.arrayBuffer());
-    message = "Couldn’t sign in. Check your username, password and key file.";
-    if (!file || file.size > 128) throw new Error();
-    const files = await unlock(bytes, (await file.text()).trim(), username, password);
+    message = "Couldn’t sign in. Check your username and password.";
+    const files = await unlock(bytes, username, password);
     form.reset();
     message = "Couldn’t start Bird ID. Reload this page and try again.";
     await openTool(files);

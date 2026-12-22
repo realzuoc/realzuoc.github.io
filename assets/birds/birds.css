@@ -153,17 +153,6 @@
 }
 #birds #login { padding: clamp(22px, 4vw, 44px); }
 #birds #login label { margin-top: 18px; }
-#birds #owner { font-size: 14px; text-overflow: ellipsis; }
-#birds #owner::file-selector-button {
-  padding: 5px 10px;
-  margin-right: 10px;
-  border: 0;
-  border-radius: 4px;
-  background: #e0f1ec;
-  color: var(--teal);
-  cursor: pointer;
-}
-#birds #key-help { display: block; margin-top: 8px; }
 #birds #login button { width: 100%; margin-top: 22px; }
 #birds #feedback { color: #98390e; margin-top: 12px; font-size: 15px; }
 #birds #session > .bar { margin-bottom: 24px; }

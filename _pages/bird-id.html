@@ -30,10 +30,6 @@ sitemap: false
         <label>Password
           <input id="password" type="password" required autocomplete="current-password">
         </label>
-        <label>Owner key file
-          <input id="owner" type="file" required aria-describedby="key-help">
-        </label>
-        <small id="key-help">Choose your private key file. Your login and file stay on this device.</small>
         <button disabled>Sign in</button>
         <p id="feedback" role="alert"></p>
         <noscript>Enable JavaScript to sign in on this device.</noscript>
@@ -48,6 +44,6 @@ sitemap: false
     </div>
   </main>
   <script src="{{ '/assets/js/main.min.js' | relative_url }}"></script>
-  <script type="module" src="{{ '/assets/birds/login.js' | relative_url }}"></script>
+  <script type="module" src="{{ '/assets/birds/login.js' | relative_url }}?v=2"></script>
 </body>
 </html>
