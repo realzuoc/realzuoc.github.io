@@ -1,7 +1,7 @@
-// The reviewed File objects stay in this document. No disk queue or login data.
+// Accept only reviewed checklist CSV from the signed-in Bird ID page.
 (() => {
   if (location.pathname !== "/bird-id/") return;
-  document.documentElement.dataset.birdCompanion = "1";
+  document.documentElement.dataset.birdCompanion = "2";
   let pending;
   let clicked = 0;
   const notify = (text, busy) => window.postMessage({ type: "bird:status", text, busy }, location.origin);
@@ -25,16 +25,14 @@
   window.addEventListener("pagehide", stop);
 
   window.addEventListener("message", async event => {
-    if (event.origin !== location.origin || event.source !== window || event.data?.type !== "bird:send") return;
+    if (event.origin !== location.origin || event.source !== window || event.data?.type !== "bird:checklist") return;
     if (Date.now() - clicked > 2000 || pending) return;
     clicked = 0;
-    const { csv, photos, existing } = event.data;
-    if (!Array.isArray(photos) || !photos.length || !photos.every(p => p.file instanceof File &&
-        ["image/jpeg", "image/png"].includes(p.file.type) && p.file.size <= 20000000)) return;
-    if (existing && !/^S\d+$/.test(existing)) return;
+    const { csv } = event.data;
+    if (typeof csv !== "string" || !csv.trim()) return;
     const id = crypto.randomUUID();
-    pending = { id, csv, photos };
-    const reply = await send({ action: "start", id, existing }).catch(() => null);
+    pending = { id, csv };
+    const reply = await send({ action: "start", id }).catch(() => null);
     if (pending?.id !== id) return;
     if (!reply?.ok) {
       pending = null;
@@ -46,20 +44,8 @@
 
   chrome.runtime.onMessage.addListener((message, sender, respond) => {
     if (!pending || pending.id !== message.id || sender.id !== chrome.runtime.id) return;
-    const { photos, csv } = pending;
     if (message.action === "details") {
-      respond({ csv, names: photos.map(p => p.name), taxa: photos.map(p => p.taxon) });
-    } else if (message.action === "file") {
-      const file = photos[message.index]?.file;
-      if (!file) return;
-      // Chrome message channels serialize JSON. Transfer one bounded file at a time.
-      const reader = new FileReader();
-      reader.onload = () => respond(pending?.id === message.id ? {
-        data: reader.result.split(",")[1], type: file.type, modified: file.lastModified
-      } : null);
-      reader.onerror = () => respond(null);
-      reader.readAsDataURL(file);
-      return true;
+      respond({ csv: pending.csv });
     } else if (message.action === "progress") {
       if (message.finished) pending = null;
       notify(message.text, !message.finished);
