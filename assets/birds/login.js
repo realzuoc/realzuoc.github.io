@@ -39,12 +39,13 @@ function startSession() {
 }
 
 async function openTool(files) {
-  const [app, records] = await Promise.all([
+  const [app, records, regions] = await Promise.all([
     import(scriptURL(files["app.js"])),
     import(scriptURL(files["records.js"])),
+    import("./regions.js"),
   ]);
   byId("tool").innerHTML = files["view.html"];
-  app.default(scriptURL(files["identify.js"]), records, loadTaxonomy);
+  app.default(scriptURL(files["identify.js"]), records, loadTaxonomy, regions.default);
   startSession();
 }
 
@@ -59,7 +60,7 @@ form.onsubmit = async event => {
   feedback.textContent = "";
   let message = "Couldn’t load Bird ID. Check your connection and retry.";
   try {
-    const response = await fetch(new URL("./tool.bin?v=4", import.meta.url), { credentials: "omit" });
+    const response = await fetch(new URL("./tool.bin?v=5", import.meta.url), { credentials: "omit" });
     if (!response.ok) throw new Error();
     const bytes = new Uint8Array(await response.arrayBuffer());
     message = "Couldn’t sign in. Check your username and password.";

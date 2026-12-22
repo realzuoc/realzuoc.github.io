@@ -33,28 +33,7 @@ pages = {
     "/import/status": """
         <h2>Other.csv - Completed</h2><div><h2 id=result></h2><a href="/checklist/S1234">View checklist</a></div>
         <script>result.textContent = new URLSearchParams(location.search).get('name') + ' - Completed'</script>""",
-    "/mychecklists": """
-        <table><tr><td><a href="/checklist/S5678">3 Apr 2025</a></td><td>Other Park</td><td>8:30 AM</td></tr>
-        <tr><td><a href="/checklist/S7766">13 Apr 2025</a></td><td>Ueno Park</td><td>8:30 AM</td></tr>
-        <tr><td><a href="/checklist/S1234">3 Apr 2025</a></td><td>Ueno Park</td><td>8:30 AM</td></tr></table>""",
-    "/checklist/S1234": """
-        <h1>Thu 3 Apr 2025 8:30 AM</h1><h2>Corrected location</h2>
-        <a href="/media/manage?subID=S1234">Add Media</a>""",
-    "/media/manage": """
-        <h1>Manage Media</h1>
-        <div id=kingfisher><strong>Common Kingfisher</strong><button>Add media</button><input type=file multiple></div>
-        <div id=mallard><strong>Mallard</strong><button>Add media</button></div>
-        <script>
-          function received(name, list) {
-            for (let i = 0; i < list.length; i++) document.getElementById(name).append(' ML12345' + i);
-            for (const file of list) file.arrayBuffer().then(buffer =>
-              window.recordUpload([name, file.type, Array.from(new Uint8Array(buffer))]));
-          }
-          document.querySelector('input').onchange = e => received('kingfisher',e.target.files);
-          mallard.ondrop = e => {e.preventDefault(); received('mallard', e.dataTransfer.files)};
-        </script>""",
 }
-uploads = []
 
 
 def route(request):
@@ -82,7 +61,6 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
         args=["--disable-extensions-except=" + extension, "--load-extension=" + extension])
     ctx.route("**/*", route)
     ctx.expose_function("recordImport", lambda record: imports.append(record))
-    ctx.expose_function("recordUpload", lambda record: uploads.append(record))
     ctx.on("page", lambda page: page.on("pageerror", lambda e: print("error", str(e)[:130])))
     t = ctx.pages[0]
     t.goto("https://realzuoc.github.io/bird-id/")
@@ -90,8 +68,22 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
     t.fill("#password", password)
     t.click("#login button")
     t.wait_for_selector("#drop", timeout=7000)
-    assert t.evaluate("document.documentElement.dataset.birdCompanion") == "1"
-    print("Unlocked, companion installed")
+    assert t.evaluate("document.documentElement.dataset.birdCompanion") == "2"
+    assert not t.locator("#existing").count()
+    t.select_option("[name=country]", "US")
+    assert t.input_value("#model") == "world"
+    t.select_option("[name=region]", "US-NY")
+    assert "US-NY" in t.inner_text("#region-code")
+    t.select_option("[name=country]", "SG")
+    assert t.input_value("[name=region]") == "SG"
+    t.select_option("[name=country]", "JP")
+    assert t.input_value("#model") == "japan"
+    assert not t.input_value("[name=region]")
+    t.evaluate("""window.sentKeys = [];
+        window.addEventListener("message", e => {
+          if (e.data?.type === "bird:checklist") window.sentKeys.push(Object.keys(e.data).sort());
+        });""")
+    print("Unlocked, companion installed, country and region selection passed")
     second = image.read_bytes() + b"second fixture"
     t.set_input_files("#files", [
         {"name": "first.jpg", "mimeType": "image/jpeg", "buffer": image.read_bytes()},
@@ -103,7 +95,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
     t.fill("[name=place]", "Ueno Park")
     t.fill("[name=date]", "2025-04-03")
     t.fill("[name=time]", "08:30")
-    t.fill("[name=region]", "JP-13")
+    t.select_option("[name=region]", "JP-13")
     t.select_option("[name=protocol]", "Incidental")
     assert not requests
     t.check("[name=reviewed]")
@@ -112,30 +104,18 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
     target = new_tab.value
     for i in range(30):
         t.wait_for_timeout(500)
-        if "Photos visible" in t.inner_text("#transfer-status"):
+        if "Checklist import completed" in t.inner_text("#transfer-status"):
             break
     print("Fixture navigation", requests, "Status", t.inner_text("#transfer-status"))
     assert len(imports) == 1 and imports[0][1] == "record"
     assert "Common Kingfisher,Alcedo,atthis,X" in imports[0][2]
     assert "Mallard,Anas,platyrhynchos,X" in imports[0][2]
     assert imports[0][2].count("04/03/2025,08:30,13,JP,Incidental") == 2
-    assert requests[-2:] == ["/checklist/S1234", "/media/manage"]
-    assert [u[0] for u in uploads] == ["kingfisher", "mallard"]
-    assert [bytes(u[2]) for u in uploads] == [image.read_bytes(), second]
+    assert t.evaluate("window.sentKeys") == [["csv", "type"]]
+    assert "Checklist import completed" in t.inner_text("#transfer-status")
+    assert requests == ["/submit", "/import/upload.form", "/import/status"]
     target.reload()
     t.wait_for_timeout(1900)
-    assert len(uploads) == 2
-    print("CSV, exact species matching, file picker, drop and reload passed")
-
-    pages["/media/manage"] = pages["/media/manage"].replace("Mallard", "Other bird")
-    t.fill("[name=place]", "")
-    t.fill("#existing", "S1234")
-    t.check("[name=reviewed]")
-    with ctx.expect_page(timeout=7000) as existing_tab:
-        t.click("#send-ebird")
-    t.wait_for_function('document.querySelector("#transfer-status").textContent.includes("exact matches")',timeout=7500)
-    t.click("#stop-ebird")
-    t.wait_for_timeout(1500)
-    assert len(uploads) == 2 and len(imports) == 1
-    print("Existing ID bypassed import. Mismatched species and stop prevented uploads.")
+    assert requests[-1] == "/import/status" and len(imports) == 1
+    print("CSV only, no photo transfer or follow-up navigation, reload passed")
     ctx.close()

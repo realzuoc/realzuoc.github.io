@@ -179,3 +179,8 @@
 #birds .taxon { display: block; margin-top: 5px; font-style: italic; }
 #birds .taxon a { font-style: normal; }
 #birds input[aria-invalid="true"]:enabled { border-color: #ac5923; }
+
+#birds #location-picker { margin-bottom: 22px; }
+#birds #region-help { margin-top: 8px; font-size: 14px; }
+#birds #region-code { display: block; color: var(--teal); font-weight: 600; margin-top: 5px; }
+#birds #location-picker select { text-overflow: ellipsis; }

@@ -6,19 +6,15 @@
   const send = (action, data = {}) => chrome.runtime.sendMessage({ id: job.id, action, ...data });
   const filename = "bird-id-" + job.id.slice(0, 12) + ".csv";
   const normalize = str => str.trim().replace(/[’‘]/g, "'").replace(/[‐‑–]/g, "-").replace(/\s+/g, " ").toLowerCase();
-  const species = [...new Set(job.names.map(normalize))];
   const all = (root, selector) => [...root.querySelectorAll(selector)];
   const visible = el => el.getClientRects().length && getComputedStyle(el).visibility !== "hidden";
   const only = list => list.length === 1 ? list[0] : null;
   const text = el => normalize(el.innerText || el.value || el.getAttribute("aria-label") || "");
-  const controls = (root, pattern) => all(root, 'a,button,input[type=submit],input[type=button],[role=button]')
-    .filter(el => visible(el) && !el.disabled && pattern.test(text(el)));
   const links = root => all(root, "a[href]").filter(a => visible(a) && a.origin === location.origin);
   const checklistId = url => url.pathname.match(/\/checklist\/(S\d+)\/?$/i)?.[1]?.toUpperCase();
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   let ended = false;
   let last = "";
-  let running = false;
 
   const panel = document.createElement("aside");
   const shadow = panel.attachShadow({ mode: "open" });
@@ -31,45 +27,32 @@
       border:0; color:white; padding:6px 10px; border-radius:6px; margin:4px 5px 0 0; }
     #stop { background:#edf6f3; color:#194844; }
   </style><strong>Bird ID Companion</strong><p role="status"></p>
-  <button hidden id="continue"></button><button id="stop">Stop</button>`;
+  <button id="stop">Stop</button>`;
   document.body.append(panel);
-  const next = shadow.querySelector("#continue");
   const stop = shadow.querySelector("#stop");
   stop.onclick = event => {
     if (!event.isTrusted) return;
     if (!ended) finish("Stopped. Check eBird before retrying. Previous actions are unchanged.");
     panel.remove();
   };
-  function show(message, label, callback) {
+  function show(message) {
     if (ended || message === last) return;
-    shadow.querySelector("#retry")?.remove();
     last = message;
     shadow.querySelector("p").textContent = message;
-    next.hidden = !callback;
-    next.textContent = label || "";
-    next.onclick = async event => {
-      if (!event.isTrusted || running || ended) return;
-      running = true;
-      next.hidden = true;
-      try { await callback(); } catch { interrupt(); }
-      finally { running = false; }
-    };
     send("progress", { text: message }).catch(() => {});
   }
   function finish(message) {
     if (ended) return;
     ended = true;
-    next.hidden = true;
-    shadow.querySelector("#retry")?.remove();
     stop.textContent = "Close";
     shadow.querySelector("p").textContent = message;
     send("finish", { text: message }).catch(() => {});
   }
   function interrupt() {
-    finish("Transfer interrupted. Check the import and photos on eBird before trying again.");
+    finish("Transfer interrupted. Check My Imports on eBird before trying again.");
   }
-  async function claim(data = {}) {
-    if (ended || !await send("claim", { step: job.step, ...data })) throw new Error();
+  async function claim() {
+    if (ended || !await send("claim")) throw new Error();
     if (ended) throw new Error();
   }
 
@@ -127,11 +110,6 @@
     submit.click();
   }
 
-  async function goToLists() {
-    await claim();
-    ended = true;
-    location.assign("/mychecklists");
-  }
   function completedImport() {
     // Only trust checklist links associated with this exact import.
     const nodes = all(document, "h1,h2,h3,h4,strong,b,td,span,div,p,li,tr")
@@ -151,254 +129,28 @@
     return completed ? { id: only([...ids]) } : null;
   }
 
-  async function chooseChecklist(id) {
-    await claim({ checklist: id });
-    job.checklist = id;
-    job.step = "checklist";
-  }
-
-  async function openMedia() {
-    if (checklistId(location) !== job.checklist) return;
-    const actions = controls(document, /^(add|manage) media$/).filter(el =>
-      el.tagName !== "A" || (el.href.match(/\bS\d+\b/gi) || []).every(id => id.toUpperCase() === job.checklist));
-    const mediaLinks = links(document).filter(a =>
-      /\/(media\/manage|manage-media)\b/i.test(a.pathname) &&
-      a.href.match(/\bS\d+\b/gi)?.every(id => id.toUpperCase() === job.checklist));
-    const button = only([...new Map(mediaLinks.map(a => [a.href, a])).values()]) ||
-      only(actions.filter(el => text(el) === "manage media")) || only(actions);
-    if (!button) {
-      show("Waiting for the checklist’s Add Media or Manage Media control. Check your account and eBird language.");
-      return;
-    }
-    if (button.tagName === "A" && button.origin !== location.origin) {
-      show("This media link uses a different site. Attach photos manually.");
-      return;
-    }
-    await claim();
-    job.step = "media";
-    if (button.tagName === "A" && button.pathname !== location.pathname) location.assign(button.href);
-    else button.click();
-  }
-
-  const photoPicker = 'input[type=file]:not(:disabled)';
-  const blocked = () => all(document, 'dialog[open],[role=dialog],[aria-modal=true]').some(visible);
-  function mediaTarget(name) {
-    const taxon = job.taxa?.[job.names.findIndex(n => normalize(n) === name)];
-    const scientific = taxon?.sci && normalize(taxon.sci);
-    const labels = all(document, "span,a,strong,b,i,em,h2,h3,h4,h5,div,td,button,[data-species-code]")
-      .filter(el => visible(el) && (
-        (taxon?.code && (el.dataset.speciesCode === taxon.code ||
-          el.pathname?.endsWith("/species/" + taxon.code))) ||
-        (el.childElementCount < 4 && (text(el) === name ||
-          (scientific && (text(el) === scientific || text(el) === name + " " + scientific))))));
-    const targets = new Map();
-    for (const label of labels) {
-      for (let row = label; row && row !== document.body; row = row.parentElement) {
-        const buttons = controls(row, /^\+?\s*add media$/);
-        if (!buttons.length) {
-          buttons.push(...all(row, "label,span,div").filter(el => !el.childElementCount &&
-            visible(el) && /^\+?\s*add media$/.test(text(el))));
-        }
-        if (buttons.length > 1) break;
-        if (buttons.length !== 1) continue;
-        const inputs = all(row, photoPicker);
-        if (inputs.length > 1) break;
-        targets.set(buttons[0], { row, input: inputs[0], button: buttons[0] });
-        break;
-      }
-    }
-    return only([...targets.values()]);
-  }
-
-  function mediaChecklist() {
-    const ids = new Set(location.href.match(/\bS\d+\b/gi)?.map(id => id.toUpperCase()));
-    if (ids.size) return only([...ids]);
-    for (const link of links(document)) {
-      const id = checklistId(link);
-      if (id) ids.add(id);
-    }
-    return only([...ids]);
-  }
-
-  // Some versions of Manage Media use a shared file input, selected only
-  // when the species action is clicked. Capture that specific picker.
-  async function requestPicker(button, row) {
-    if (button.tagName === "A" && button.hasAttribute("href") &&
-        !button.getAttribute("href").startsWith("#")) return null;
-    const before = new Set(all(document, photoPicker));
-    let picker;
-    function capture(event) {
-      if (event.isTrusted || !event.target.matches?.(photoPicker)) return;
-      event.preventDefault();
-      picker = event.target;
-    }
-    document.addEventListener("click", capture, true);
-    try {
-      button.click();
-      if (!picker) await wait(300);
-    } finally {
-      document.removeEventListener("click", capture, true);
-    }
-    return picker || only(all(row, photoPicker)) ||
-      only(all(document, photoPicker).filter(el => !before.has(el)));
-  }
-
-  function photoCount(row) {
-    const ids = new Set(row.innerText.match(/\bML\d+\b/g));
-    const thumbnails = all(row, 'img[src], [style*="background-image"]').filter(visible);
-    const links = all(row, 'a[href*="/asset/"]');
-    return Math.max(ids.size, thumbnails.length, links.length);
-  }
-
-  async function settle(name, confirmed) {
-    if (!await send("mediaResult", { name, confirmed })) throw new Error();
-    if (confirmed) job.sent.push(name);
-    job.pending = null;
-    last = "";
-    if (!confirmed) show("Retrying " + name + " on this checklist…");
-  }
-
-  async function upload() {
-    const mediaPage = /\/media\/manage|\/manage-media/i.test(location.pathname) ||
-      /manage media/i.test(document.title + " " + document.body.innerText.slice(0, 500));
-    if (mediaChecklist() !== job.checklist || !mediaPage) {
-      show("Waiting for Manage Media on " + job.checklist + ". Review any license prompt yourself.");
-      return;
-    }
-    if (blocked()) {
-      show("Complete the prompt on eBird to continue.");
-      return;
-    }
-    if (job.pending) {
-      const name = job.pending;
-      show("Check the thumbnails for " + name + ". Retry only if none appeared. For a partial upload, stop and send only the missing photos.",
-        "All photos visible", () => settle(name, true));
-      if (!shadow.querySelector("#retry")) {
-        const retry = document.createElement("button");
-        retry.id = "retry";
-        retry.textContent = "None uploaded · retry";
-        retry.onclick = async event => {
-          if (!event.isTrusted || ended || running || job.pending !== name || mediaChecklist() !== job.checklist) return;
-          running = true;
-          try { await settle(name, false); } catch { interrupt(); }
-          finally { running = false; }
-        };
-        stop.before(retry);
-      }
-      return;
-    }
-    const remaining = species.filter(name => !job.sent.includes(name));
-    if (!remaining.length) {
-      finish("Photos visible on eBird. Wait for Saved before clicking Done.");
-      return;
-    }
-    const targets = remaining.map(mediaTarget);
-    if (targets.some(t => !t) || new Set(targets.map(t => t.button)).size !== remaining.length) {
-      show("Waiting for exact matches for " + remaining.join(", ") + ". Show all species. If names differ, stop and attach photos manually.");
-      return;
-    }
-    const name = remaining[0];
-    const { row, button } = targets[0];
-    let { input } = targets[0];
-    const indexes = job.names.map((n, i) => normalize(n) === name ? i : -1).filter(i => i >= 0);
-    if (input && (input.files.length || (!input.multiple && indexes.length > 1))) {
-      show("Check the photo picker for " + name + ". It cannot accept this group. Add these photos manually.");
-      return;
-    }
-    show("Sending " + indexes.length + " photo(s) for " + name + " to " + job.checklist + "…");
-    const transfer = new DataTransfer();
-    for (const index of indexes) {
-      const file = await send("file", { index });
-      if (!file || ended) throw new Error();
-      const binary = atob(file.data);
-      const bytes = new Uint8Array(binary.length);
-      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-      const ext = file.type === "image/png" ? "png" : "jpg";
-      transfer.items.add(new File([bytes], "bird-" + (index + 1) + "." + ext,
-        { type: file.type, lastModified: file.modified }));
-    }
-    if (!row.isConnected || mediaChecklist() !== job.checklist ||
-        mediaTarget(name)?.button !== button || (input && !input.isConnected)) return;
-    if (blocked()) return;
-    const baseline = photoCount(row);
-    if (!input) input = await requestPicker(button, row);
-    if (ended || blocked() || mediaChecklist() !== job.checklist) return;
-    if (input && (input.files.length || (!input.multiple && indexes.length > 1))) {
-      show("Check the photo picker for " + name + ". Add only the missing photos manually.");
-      return;
-    }
-    if (!input && !row.isConnected) return;
-    await claim({ name });
-    job.pending = name;
-    if (input) attach(input, transfer);
-    else {
-      const zone = only(all(row, '[data-dropzone],[class*="dropzone" i],[class*="drop-zone" i]')) || button;
-      for (const type of ["dragenter", "dragover", "drop"]) {
-        zone.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: transfer }));
-      }
-    }
-    // Dispatching a change or drop event does not establish upload success.
-    for (let i = 0; i < 30 && !ended; i++) {
-      await wait(500);
-      if (mediaChecklist() !== job.checklist || blocked() || !await send("active")) return;
-      const current = mediaTarget(name)?.row || (row.isConnected ? row : null);
-      if (current && photoCount(current) >= baseline + indexes.length) {
-        await settle(name, true);
-        return;
-      }
-    }
-  }
-
   async function advance() {
     if (document.querySelector('input[type=password]')) return;
     if (job.step === "import") return importChecklist();
-    if (job.step === "processing") {
-      const current = checklistId(location);
-      const result = current ? null : completedImport();
-      if (result && !result.id) return goToLists();
-      if (current || result?.id || location.pathname.endsWith("/mychecklists")) {
-        await claim();
-        job.step = "lists";
-        if (result?.id) {
-          await chooseChecklist(result.id);
-          ended = true;
-          location.assign("/checklist/" + result.id);
-        }
-        return;
-      }
-      if (document.querySelector('form input[type=file]')) {
-        show("If the import form is still open, check for errors or a pending confirmation. Verify My Imports before resubmitting.");
-        return;
-      }
-      show("Check the status of " + filename + ". Resolve any errors first. Continue only after eBird confirms the import.",
-        "Import completed", goToLists);
-      return;
+    const result = completedImport();
+    if (result) {
+      const id = result.id ? " · " + result.id : "";
+      finish("Checklist import completed" + id + ". No photos were sent.");
+    } else if (checklistId(location) || location.pathname.endsWith("/mychecklists")) {
+      finish("Check My Checklists to confirm your import. No photos were sent.");
+    } else {
+      show("Waiting for eBird to complete " + filename + ". Resolve any import prompts. Check My Imports before retrying.");
     }
-    const id = checklistId(location);
-    if (job.step === "lists") {
-      if (!id) return show("Open the newly imported checklist in this tab to attach photos automatically.");
-      await chooseChecklist(id);
-    }
-    if (job.step === "checklist") {
-      if (id !== job.checklist) return show("Open checklist " + job.checklist + " in this tab.");
-      return openMedia();
-    }
-    if (job.step === "media") await upload();
   }
 
-  // Stop observing this tab after cancellation, sign-out or loss of the source.
   while (!ended) {
-    if (!running) {
-      running = true;
-      try {
-        if (!await send("active")) {
-          panel.remove();
-          return;
-        }
-        await advance();
-      } catch { interrupt(); }
-      finally { running = false; }
-    }
-    await wait(1500);
+    try {
+      if (!await send("active")) {
+        panel.remove();
+        return;
+      }
+      await advance();
+    } catch { interrupt(); }
+    if (!ended) await wait(1500);
   }
 })();
