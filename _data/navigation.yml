@@ -10,6 +10,9 @@ main:
     url: "/blog/"
     external: false
 
+  - title: "Bird ID"
+    url: "/bird-id/"
+
   - title: "Publications"
     url: "/#-publications"
 

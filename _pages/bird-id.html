@@ -1,0 +1,140 @@
+---
+layout: null
+title: Bird ID
+description: Identify birds in your photos and prepare an eBird checklist in your browser.
+permalink: /bird-id/
+sitemap: false
+---
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  {% include head.html %}
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="form-action 'none'; object-src 'none'; base-uri 'none'">
+  <link rel="icon" href="{{ '/images/favicon.ico' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/birds/birds.css' | relative_url }}">
+</head>
+<body>
+  {% include masthead.html %}
+  <main id="birds">
+    <header>
+      <div>
+        <h1>Bird ID</h1>
+        <p>Identify birds in your photos and prepare an eBird checklist.</p>
+      </div>
+      <label>Identification model
+        <select id="model">
+          <option value="japan">Japan · 475 species · 18 MB</option>
+          <option value="world">Worldwide · 10,480 species · 222 MB</option>
+        </select>
+      </label>
+    </header>
+
+    <noscript>Enable JavaScript to identify photos on this device.</noscript>
+    <div id="drop">
+      <h2>Drop bird photos here</h2>
+      <p>Choose photos from one outing. For best results, center one bird in each photo.</p>
+      <button type="button" id="choose">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M12 16V3m-5 5 5-5 5 5M3 14v6h18v-6"/>
+        </svg>
+        Choose photos
+      </button>
+      <input type="file" id="files" hidden multiple accept="image/jpeg,image/png">
+      <small>JPEG or PNG · Up to 20 MB each</small>
+    </div>
+    <p class="privacy">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <rect x="4" y="10" width="16" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v4"/>
+      </svg>
+      Photos and GPS data stay on this device. The model downloads on first use.
+    </p>
+    <p id="errors" role="alert"></p>
+    <form id="visit" hidden autocomplete="off">
+      <section>
+        <div class="bar">
+          <h2 id="summary">Review photos</h2>
+          <button type="button" class="plain" id="clear">Clear all</button>
+        </div>
+        <p id="status" role="status"></p>
+        <div id="photos"></div>
+      </section>
+
+      <section>
+        <h2>Outing details</h2>
+        <p>Check the camera’s date, local time and GPS. Use the start of the outing for the checklist.</p>
+        <p id="conflict" role="alert"></p>
+        <div class="fields">
+          <label>Location name<input required name="place" placeholder="e.g. Ueno Park" maxlength="100"></label>
+          <label>Region code <a href="https://support.ebird.org/helpdesk/attachments/48293281603" target="_blank" rel="noopener noreferrer">Codes (.xlsx)</a>
+            <input required name="region" list="prefectures" placeholder="e.g. JP-13" pattern="[a-zA-Z]{2}(-[a-zA-Z0-9]{1,3})?" title="Country and state or province, e.g. JP-13 or US-NY. Use country only where there is no subdivision.">
+            <datalist id="prefectures">
+              {% for region in site.data.bird_prefectures %}
+              <option value="{{ region[0] }}">{{ region[1] }}</option>
+              {% endfor %}
+            </datalist>
+          </label>
+          <label>Date<input type="date" name="date" required></label>
+          <label>Start time<input type="time" name="time"></label>
+          <label>Latitude (optional)<input type="number" name="lat" min="-90" max="90" step="any" placeholder="35.715"></label>
+          <label>Longitude (optional)<input type="number" name="lon" min="-180" max="180" step="any" placeholder="139.774"></label>
+          <label>Observation type <a href="https://support.ebird.org/en/support/solutions/articles/48000950859" target="_blank" rel="noopener noreferrer">Guide</a>
+            <select name="protocol" required>
+              <option value="">Choose a protocol</option>
+              <option>Incidental</option>
+              <option>Stationary</option>
+              <option>Traveling</option>
+              <option>Historical</option>
+            </select>
+          </label>
+          <label hidden>Observers<input name="observers" type="number" min="1" value="1" required disabled></label>
+          <label hidden>Minutes<input name="minutes" type="number" min="1" max="1440" required disabled></label>
+          <label hidden>Distance (miles)<input name="miles" type="number" min="0.001" step="any" required disabled></label>
+        </div>
+      </section>
+      <section>
+        <h2>Prepare for eBird</h2>
+        <p>Each species appears once, marked present (X). The checklist is marked incomplete because photos may cover only some of the birds you saw.</p>
+        <label class="confirm"><input name="reviewed" type="checkbox" required> I’ve verified the species and that all photos belong to this outing.</label>
+        <div class="actions">
+          <button value="csv">Download eBird CSV</button>
+          <button value="zip" class="secondary">CSV + photos (.zip)</button>
+        </div>
+        <p id="export-status" role="status"></p>
+      </section>
+    </form>
+
+    <section class="guide">
+      <h2>Finish on eBird</h2>
+      <p>Sign in on eBird to submit your observations and attach photos. This page can’t publish to your account.</p>
+      <ol>
+        <li>For a new checklist, open <a href="https://ebird.org/submit" target="_blank" rel="noopener noreferrer">Submit</a> and choose <strong>Import Data → Record Format</strong>. Upload the CSV and resolve any name or location matches. Skip this step for an existing checklist.</li>
+        <li>Open <a href="https://ebird.org/mychecklists" target="_blank" rel="noopener noreferrer">My Checklists</a>, select the outing and choose <strong>Add Media</strong> or <strong>Manage Media</strong>. Drop each photo onto its species and save.</li>
+      </ol>
+      <small>For small lists, eBird recommends <a href="https://support.ebird.org/en/support/solutions/articles/48000907878-upload-spreadsheet-data-to-ebird" target="_blank" rel="noopener noreferrer">direct entry</a>. Use only your own <a href="https://support.ebird.org/en/support/solutions/articles/48000825713-uploading-media" target="_blank" rel="noopener noreferrer">media from that outing</a>.</small>
+    </section>
+    <footer>
+      Models by <a href="https://huggingface.co/pajaritos/bird-species-jp">Misael Zapata (Pajaritos)</a> and
+      <a href="https://huggingface.co/warden123/BirdTrace-FastViT-MA36-10K">BirdTrace (FastViT-MA36)</a>
+      · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>
+    </footer>
+
+    <template id="photo">
+      <article>
+        <img alt="">
+        <div>
+          <div class="bar">
+            <small class="filename"></small>
+            <button type="button" class="plain remove">Remove</button>
+          </div>
+          <small class="metadata"></small>
+          <label>Species<input required maxlength="100" placeholder="Identifying…" disabled></label>
+          <div class="matches"></div>
+        </div>
+      </article>
+    </template>
+  </main>
+  <script src="{{ '/assets/js/main.min.js' | relative_url }}"></script>
+  <script type="module" src="{{ '/assets/birds/app.js' | relative_url }}"></script>
+</body>
+</html>
