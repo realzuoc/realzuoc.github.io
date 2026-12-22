@@ -43,7 +43,7 @@ The companion follows [Record Format import](https://support.ebird.org/en/suppor
 
 ### Maintenance
 
-The unpacked extension source is in `docs/ebird-companion/`. Run `python docs/package-companion.py` after changing it and include the resulting ZIP in the commit. The ZIP contains the four extension files only. The browser keeps photo data in memory in the originating tab. The extension stores the two tab IDs, originating document ID, job ID, checklist ID, phase and attempted species names in session storage. Each new import and media group is claimed before delivery, which prioritizes avoiding duplicate submissions over automatic retries.
+The unpacked extension source is in `docs/ebird-companion/`. Run `python docs/package-companion.py` after changing it and include the resulting ZIP in the commit. The ZIP contains the four extension files only. The browser keeps photo data in memory in the originating tab. The extension stores the two tab IDs, originating document ID, job ID, checklist ID, phase and attempted species names in session storage. Each media group stays pending until the expected thumbnails or asset IDs appear, or you confirm the photos are visible. Choose **None uploaded · retry** only if the group is entirely missing.
 
 Build the site and install Python Playwright plus its Chromium browser for the integration check. From the repository root, supply the Bird ID password on standard input to `python docs/test-companion.py PATH_TO_BIRD_JPEG USERNAME`. The test loads the shipped ZIP into a temporary browser profile. It routes eBird requests to local test pages, checks CSV and image bytes, and exercises failure and cancellation paths. It never validates a real eBird account or creates a real checklist.
 

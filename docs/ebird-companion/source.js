@@ -48,7 +48,7 @@
     if (!pending || pending.id !== message.id || sender.id !== chrome.runtime.id) return;
     const { photos, csv } = pending;
     if (message.action === "details") {
-      respond({ csv, names: photos.map(p => p.name) });
+      respond({ csv, names: photos.map(p => p.name), taxa: photos.map(p => p.taxon) });
     } else if (message.action === "file") {
       const file = photos[message.index]?.file;
       if (!file) return;
