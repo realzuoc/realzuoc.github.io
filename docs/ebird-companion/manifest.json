@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Bird ID Companion",
   "description": "Send a reviewed outing from Chen Zuo’s Bird ID page to the eBird import and media forms.",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "minimum_chrome_version": "106",
   "permissions": ["storage"],
   "background": { "service_worker": "relay.js" },

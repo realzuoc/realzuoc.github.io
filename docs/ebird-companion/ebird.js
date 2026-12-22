@@ -5,7 +5,6 @@
   if (!job) return;
   const send = (action, data = {}) => chrome.runtime.sendMessage({ id: job.id, action, ...data });
   const filename = "bird-id-" + job.id.slice(0, 12) + ".csv";
-  const [, , , , , place, , , date, time] = job.csv.split("\r\n")[0].split(",");
   const normalize = str => str.trim().replace(/[’‘]/g, "'").replace(/[‐‑–]/g, "-").replace(/\s+/g, " ").toLowerCase();
   const species = [...new Set(job.names.map(normalize))];
   const all = (root, selector) => [...root.querySelectorAll(selector)];
@@ -133,49 +132,23 @@
     ended = true;
     location.assign("/mychecklists");
   }
-  function importCompleted() {
-    // Check only the row for this exact import, never a previous successful row.
-    const nodes = all(document, "h1,h2,h3,h4,strong,b,td,span,div,p,li")
-      .filter(el => el.childElementCount < 6 && visible(el) && text(el).includes(filename));
+  function completedImport() {
+    // Only trust checklist links associated with this exact import.
+    const nodes = all(document, "h1,h2,h3,h4,strong,b,td,span,div,p,li,tr")
+      .filter(el => visible(el) && text(el).includes(filename));
+    const ids = new Set();
+    let completed = false;
     for (const node of nodes) {
       const content = text(node);
-      if (content.length < 280 && content.split(".csv").length === 2 &&
-          content.includes(filename) && /\bcompleted\b/.test(content) &&
-          !/not |incomplete|error|fail|fix |delete these/.test(content)) return true;
-    }
-    return false;
-  }
-
-  // Only follow an unambiguous outing. A date or place alone is insufficient.
-  function sameOuting(node) {
-    if (!date || !time || !place) return false;
-    const [m, d, y] = date.split("/").map(Number);
-    const [h, min] = time.split(":").map(Number);
-    const day = new Date(y, m - 1, d);
-    const content = text(node);
-    const dates = [date, day.toLocaleDateString("en-US"), [y, date.slice(0,2), date.slice(3,5)].join("-")];
-    for (const style of ["short", "long"]) {
-      const month = day.toLocaleString("en-US", { month: style }).toLowerCase();
-      dates.push(`${d} ${month} ${y}`, `${month} ${d}, ${y}`);
-    }
-    const when = time && (new RegExp(`\\b${h % 12 || 12}:${String(min).padStart(2,"0")}\\s*${h < 12 ? "am" : "pm"}\\b`).test(content)
-      || new RegExp(`\\b${time}\\b(?!\\s*(?:am|pm))`).test(content));
-    const locationMatch = all(node, "a,span,td,h1,h2,h3,h4,strong,div").some(el => text(el) === normalize(place));
-    // Date fragments such as “3 Apr” must not match “13 Apr”.
-    return locationMatch && when && dates.some(s => new RegExp("\\b" + s + "\\b").test(content));
-  }
-
-  function matchedLink() {
-    const found = new Map();
-    for (const link of links(document)) {
-      const id = checklistId(link);
-      if (!id) continue;
-      for (let row = link.parentElement; row && row !== document.body; row = row.parentElement) {
-        if (new Set(links(row).map(checklistId).filter(Boolean)).size > 1) break;
-        if (sameOuting(row)) { found.set(id, link); break; }
+      if (content.length >= 280 || content.split(".csv").length !== 2 ||
+          !/\bcompleted\b/.test(content) || /not |incomplete|error|fail|fix |delete these/.test(content)) continue;
+      completed = true;
+      for (const link of links(node)) {
+        const id = checklistId(link);
+        if (id) ids.add(id);
       }
     }
-    return only([...found.values()]);
+    return completed ? { id: only([...ids]) } : null;
   }
 
   async function chooseChecklist(id) {
@@ -185,7 +158,9 @@
   }
 
   async function openMedia() {
-    const actions = controls(document, /^(add|manage) media$/);
+    if (checklistId(location) !== job.checklist) return;
+    const actions = controls(document, /^(add|manage) media$/).filter(el =>
+      el.tagName !== "A" || (el.href.match(/\bS\d+\b/gi) || []).every(id => id.toUpperCase() === job.checklist));
     const mediaLinks = links(document).filter(a =>
       /\/(media\/manage|manage-media)\b/i.test(a.pathname) &&
       a.href.match(/\bS\d+\b/gi)?.every(id => id.toUpperCase() === job.checklist));
@@ -378,10 +353,17 @@
     if (document.querySelector('input[type=password]')) return;
     if (job.step === "import") return importChecklist();
     if (job.step === "processing") {
-      if (importCompleted()) return goToLists();
-      if (checklistId(location) || location.pathname.endsWith("/mychecklists")) {
+      const current = checklistId(location);
+      const result = current ? null : completedImport();
+      if (result && !result.id) return goToLists();
+      if (current || result?.id || location.pathname.endsWith("/mychecklists")) {
         await claim();
         job.step = "lists";
+        if (result?.id) {
+          await chooseChecklist(result.id);
+          ended = true;
+          location.assign("/checklist/" + result.id);
+        }
         return;
       }
       if (document.querySelector('form input[type=file]')) {
@@ -394,30 +376,12 @@
     }
     const id = checklistId(location);
     if (job.step === "lists") {
-      if (id) {
-        show("Confirm that " + id + " is the outing at " + place + " on " + date + " " + time + ".",
-          "Use this checklist", async () => {
-            if (checklistId(location) !== id) return;
-            await chooseChecklist(id);
-            job.confirmed = true;
-          });
-        return;
-      }
-      const match = matchedLink();
-      if (match) {
-        await chooseChecklist(checklistId(match));
-        ended = true;
-        location.assign(match.href);
-      } else show("Open the checklist for " + place + " on " + date + " " + time + " in this tab.");
-      return;
+      if (!id) return show("Open the newly imported checklist in this tab to attach photos automatically.");
+      await chooseChecklist(id);
     }
     if (job.step === "checklist") {
       if (id !== job.checklist) return show("Open checklist " + job.checklist + " in this tab.");
-      if (job.confirmed || sameOuting(document.body)) return openMedia();
-      const description = job.csv ? place + ", " + date + " " + time : "the date and location of your photos";
-      show("Check that " + id + " matches " + description + ".",
-        "Attach photos here", openMedia);
-      return;
+      return openMedia();
     }
     if (job.step === "media") await upload();
   }

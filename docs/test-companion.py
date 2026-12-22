@@ -31,14 +31,14 @@ pages = {
           location.href = '/import/status?name=' + file.name;
         }</script>""",
     "/import/status": """
-        <h2>Other.csv - Completed</h2><h2 id=result></h2>
+        <h2>Other.csv - Completed</h2><div><h2 id=result></h2><a href="/checklist/S1234">View checklist</a></div>
         <script>result.textContent = new URLSearchParams(location.search).get('name') + ' - Completed'</script>""",
     "/mychecklists": """
         <table><tr><td><a href="/checklist/S5678">3 Apr 2025</a></td><td>Other Park</td><td>8:30 AM</td></tr>
         <tr><td><a href="/checklist/S7766">13 Apr 2025</a></td><td>Ueno Park</td><td>8:30 AM</td></tr>
         <tr><td><a href="/checklist/S1234">3 Apr 2025</a></td><td>Ueno Park</td><td>8:30 AM</td></tr></table>""",
     "/checklist/S1234": """
-        <h1>Thu 3 Apr 2025 8:30 AM</h1><h2>Ueno Park</h2>
+        <h1>Thu 3 Apr 2025 8:30 AM</h1><h2>Corrected location</h2>
         <a href="/media/manage?subID=S1234">Add Media</a>""",
     "/media/manage": """
         <h1>Manage Media</h1>
@@ -133,7 +133,6 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
     t.check("[name=reviewed]")
     with ctx.expect_page(timeout=7000) as existing_tab:
         t.click("#send-ebird")
-    existing_tab.value.get_by_role("button", name="Attach photos here").click(timeout=9000)
     t.wait_for_function('document.querySelector("#transfer-status").textContent.includes("exact matches")',timeout=7500)
     t.click("#stop-ebird")
     t.wait_for_timeout(1500)
