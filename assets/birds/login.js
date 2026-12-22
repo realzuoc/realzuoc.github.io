@@ -58,7 +58,7 @@ form.onsubmit = async event => {
   feedback.textContent = "";
   let message = "Couldn’t load Bird ID. Check your connection and retry.";
   try {
-    const response = await fetch(new URL("./tool.bin?v=2", import.meta.url), { credentials: "omit" });
+    const response = await fetch(new URL("./tool.bin?v=3", import.meta.url), { credentials: "omit" });
     if (!response.ok) throw new Error();
     const bytes = new Uint8Array(await response.arrayBuffer());
     message = "Couldn’t sign in. Check your username and password.";
