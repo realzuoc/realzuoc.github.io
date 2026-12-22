@@ -162,3 +162,15 @@
   #birds .cover { padding: 24px 20px; background-size: 48% auto; }
   #birds #login { min-width: 0; }
 }
+
+#birds :is(#connected, #setup) {
+  margin-top: 20px;
+  padding: 18px;
+  border-radius: 10px;
+  background: #f0f7f4;
+}
+#birds :is(#connected, #setup) h3 { margin: 0; font-size: 18px; }
+#birds #connected label { margin-top: 12px; max-width: 320px; }
+#birds :is(#connected, #setup) small { display: block; margin-top: 8px; }
+#birds #send-ebird { order: -1; }
+#birds #transfer-status { font-weight: 600; color: var(--ink); }
