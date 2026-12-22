@@ -1,4 +1,5 @@
-"""End-to-end Chromium check with the actual ZIP. All eBird pages are local fixtures.
+"""End-to-end Chromium check with the actual ZIP. eBird submission forms are local fixtures.
+The public eBird taxonomy and model assets load over the network.
 Run from repo root after Jekyll build. Pass a bird JPEG path as argv[1] and login name
 as argv[2], and supply the Bird ID password on stdin. Requires Python Playwright.
 """
@@ -65,7 +66,7 @@ def route(request):
         path = (site / parsed.path.lstrip("/")).resolve()
         assert path.is_relative_to(site)
         request.fulfill(path=path / "index.html" if path.is_dir() else path)
-    elif parsed.hostname in {"cdn.jsdelivr.net", "huggingface.co"} or parsed.hostname.endswith(".hf.co"):
+    elif parsed.hostname in {"api.ebird.org", "cdn.jsdelivr.net", "huggingface.co"} or parsed.hostname.endswith(".hf.co"):
         request.continue_()
     else:
         request.abort()
@@ -95,9 +96,9 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
         {"name": "first.jpg", "mimeType": "image/jpeg", "buffer": image.read_bytes()},
         {"name": "second.jpg", "mimeType": "image/jpeg", "buffer": second},
     ])
-    t.wait_for_selector("#visit [name=reviewed]:enabled", timeout=90000)
-    t.locator("article input").first.fill("Common Kingfisher")
-    t.locator("article input").last.fill("Mallard")
+    t.wait_for_selector("article input:enabled", timeout=90000)
+    t.locator("article input").first.fill("Alcedo atthis")
+    t.locator("article input").last.fill("mallar3")
     t.fill("[name=place]", "Ueno Park")
     t.fill("[name=date]", "2025-04-03")
     t.fill("[name=time]", "08:30")
@@ -114,6 +115,8 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
             break
     print("Fixture navigation", requests, "Status", t.inner_text("#transfer-status"))
     assert len(imports) == 1 and imports[0][1] == "record"
+    assert "Common Kingfisher,Alcedo,atthis,X" in imports[0][2]
+    assert "Mallard,Anas,platyrhynchos,X" in imports[0][2]
     assert imports[0][2].count("04/03/2025,08:30,13,JP,Incidental") == 2
     assert requests[-2:] == ["/checklist/S1234", "/media/manage"]
     assert [u[0] for u in uploads] == ["kingfisher", "mallard"]
