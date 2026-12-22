@@ -29,5 +29,9 @@ main:
     url: "/assets/cv/cv-zuochen-202504.pdf"
     external: true
 
+  - title: "RosySky"
+    url: "https://rosysky.cloud.run"
+    external: true
+
   - title: "Bird ID"
     url: "/bird-id/"
