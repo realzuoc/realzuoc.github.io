@@ -15,22 +15,6 @@ redirect_from:
 {% endif %}
 {% assign url = gsDataBaseUrl | append: "google-scholar-stats/gs_data_shieldsio.json" %}
 
-<section class="rosysky-top-feature" id="rosysky" aria-label="RosySky Sunrise and Sunset Glow Observatory">
-  <div class="rosysky-top-feature__body">
-    <div class="rosysky-top-feature__eyebrow">Featured Project · Atmospheric Optics &amp; Photography</div>
-    <h2 class="rosysky-top-feature__title">
-      <a href="https://rosysky.cloud.run" target="_blank" rel="noopener noreferrer">RosySky · 霞光观测台 — Sunrise &amp; Sunset Glow Forecast</a>
-    </h2>
-    <p class="rosysky-top-feature__desc">
-      Global 3-day sunrise and sunset glow (火烧云) forecasting observatory modeling 3D solar ray paths, multi-layer cloud geometry, aerosol extinction, and live Windy cloud distribution.
-    </p>
-  </div>
-  <div class="rosysky-top-feature__cta">
-    <a class="rosysky-top-feature__btn" href="https://rosysky.cloud.run" target="_blank" rel="noopener noreferrer">Open RosySky →</a>
-    <span class="rosysky-top-feature__domain">rosysky.cloud.run</span>
-  </div>
-</section>
-
 <span class='anchor' id='about-me'></span>
 
 I am Chen Zuo (左 晨), currently a doctoral course student in the [Optical Wireless Power Transmission (OWPT) Laboratory](http://vcsel-www.pi.titech.ac.jp/index-j.html) at the [Institute of Science Tokyo](https://www.isct.ac.jp/en)(previously Tokyo Institute of Technology), advised by [Prof. Tomoyuki Miyamoto](https://www.first.iir.titech.ac.jp/member/core3/#miyamoto).
